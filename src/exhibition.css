@@ -65,6 +65,102 @@ article .crop{margin-top:1em}
  .opening{width:45vw;left:8%}
  .english{font-size:1.13vw}
 }
+
+.tourtitle p{text-wrap:balance}
+#comparison,#modelCaption{display:none}
+.comparing #modelCaption{display:block}
+.comparing #comparison{display:block;color:var(--ink)}
+.comparing #land{background:#f2ebdb}
+.comparing #world,.original{position:absolute;inset:auto;top:52%;width:min(45.5vw,54dvh * var(--aspect));height:auto;aspect-ratio:var(--aspect);transform:translateY(-50%);box-shadow:0 0 0 1px #7b644737,0 9px 24px #46351a21;z-index:1}
+.comparing #world{left:50.6%}
+.original{right:50.6%;background:#eee2c5}
+.original .crop{width:100%;height:100%}
+.original small,#modelCaption{position:absolute;bottom:calc(100% + 1.25em);width:100%;text-align:center;font-size:clamp(14px,1.13vw,21px);font-weight:600}
+.comparebar{position:absolute;bottom:8%;left:5%;width:90%;display:flex;justify-content:space-between;align-items:center;gap:1em}
+.comparebar span{font-size:14px;letter-spacing:.15em;opacity:.75}
+.comparebar button{gap:.5em;color:var(--red)}
+.comparebar #unmatch svg{width:17px}
+.comparebar #readall svg{width:32px}
+.matches{display:flex;align-items:center;gap:1.4em;position:absolute;left:50%;transform:translateX(-50%)}
+.matches button{width:36px;height:36px;border-radius:50%;border:1px solid #876a4059}
+.matches button:hover{background:#8b411015}
+.matches svg{width:17px}
+.matches output{display:none;font:14px var(--roman)}
+@media(max-width:900px),(max-aspect-ratio:1/1),(max-height:580px){
+ .matches span{display:none}
+ .matches output{display:block}
+ .matches{gap:.64em}
+ .matches button{width:30px;height:30px}
+}
+@media(max-width:430px){
+ .matches output,#unmatch i,#readall i{display:none}
+ .matches{gap:1em}
+}
+.comparing #land :is(.shade,footer,.journey){display:none}
+@media (max-aspect-ratio:1/1){
+ .comparing #world,.original{width:min(90vw,30dvh * var(--aspect));right:auto;left:50%;top:calc(58% + min(15dvh,45vw / var(--aspect)));transform:translate(-50%,-50%)}
+ .original{top:calc(49% - min(15dvh,45vw / var(--aspect)))}
+ .original small,#modelCaption{font-size:13px;bottom:calc(100% + .5em)}
+ .comparebar{bottom:4%;font-size:14px}
+ .comparebar span{display:none}
+}
+@media(max-height:770px) and (orientation:portrait){
+ .comparing #world,.original{top:74%;width:min(91vw,25dvh * var(--aspect))}
+ .original{top:40%}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #modelCaption,.original small{font-size:12px;margin-bottom:-12px}
+ .comparebar{bottom:5%;font-size:12px}
+ .comparebar span{display:none}
+}
+/* A single paper field spans sky and river. The ink controls leave its center open. */
+#world{background:#e9ddc3}
+.still:has(.crop){background:#e9ddc3;overflow:hidden}
+.still .crop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto}
+@media(min-aspect-ratio: 16/10){.still .crop{height:auto;width:100%}}
+.loadinglabel{display:none;position:absolute;right:var(--margin);bottom:21vh;color:#33291f;font-size:14px;letter-spacing:.14em;padding:7px 15px;background:#f9edd6eb}
+.preparing .loadinglabel,.fallback .loadinglabel{display:block}
+.fallback :is(.angles,.viewtools,#markers,.hint),.preparing :is(.angles,.viewtools,#markers){display:none!important}
+.angles{position:absolute;right:var(--margin);top:calc(var(--bar) + 2vh);display:flex;align-items:center;gap:1em;font-size:14px;color:#32261b}
+.angles span{font:15px var(--roman);font-variant-numeric:tabular-nums;letter-spacing:.038em;min-width:5.3em}
+.angles button{gap:.5em;letter-spacing:.12em}
+.angles svg{width:1.24em}
+.angles button[aria-pressed=true]{color:var(--red)}
+.viewtools button[aria-pressed=true]{background:var(--red);color:white;border-color:#fbefd5}
+body[data-page=land] header{color:#25251f;text-shadow:none}
+body[data-page=land] nav button[aria-current],body[data-page=land] header button:hover{color:var(--red)}
+#land .shade{background:linear-gradient(#f7eedb77,transparent 18%,transparent 76%,#28251721 82%,#1d211bed 100%),radial-gradient(ellipse 53% 46% at 19% 41%,#f7edda99 30%,transparent)}
+.inside #land .shade{background:linear-gradient(#f1e6ccdf,transparent 21%,transparent 77%,#1a1d18d9 100%),radial-gradient(ellipse 50% 46% at 0 67%,#f8efdaef 3%,#f5e9d38c 50%,transparent),radial-gradient(ellipse 25% 21% at 94% 5%,#efe5ccee,transparent)}
+.tourtitle{text-shadow:0 1px 6px #fbefd6,0 1px 16px #fff7ea;color:#191b15}
+.tourtitle small,.tourtitle .link,.tourtitle .back:hover{color:#8d291b;font-weight:700}
+.tourtitle .back{margin-bottom:3vh}
+.tourtitle p{font-weight:600}
+.hint{top:22%;color:#231d15;text-shadow:0 0 8px #fff6dd}
+.viewtools button,#restore,.viewtools button:hover{color:#28281c;background:#faf0dcd9;border-color:#4d3d253b}
+.viewtools button:hover{color:var(--red);background:#fff4df}
+#markers button span{color:#2e2318;font-weight:700;text-shadow:0 0 6px #fff2d8,0 0 4px #fff2d8,0 0 3px white}
+#markers i{background:#f7e6bc97;border:1px solid #ac3824;width:18px;height:18px;box-shadow:0 0 0 4px #f6e8cf88}
+#markers i:before{background:#ab3524}
+#markers i:after{border-color:#ac3824}
+#markers button:hover i:before{background:#ffdec0}
+@media (max-width:760px) and (orientation:portrait){
+ .angles{font-size:12px;top:calc(var(--bar) + 1.5vh)}
+ .angles span{font-size:13px}
+ .viewtools{gap:6px;top:48%}
+ #land .shade{background:linear-gradient(#f5ecd4ae,#f6ebd28c 45%,transparent 61%,transparent 76%,#141910dc)}
+ .inside #land .shade{background:linear-gradient(#f5ecd4ef,transparent 27%,transparent 46%,#f9eed84f 54%,#f6e9ccbf 70%,transparent 79%,#171912ee 100%)}
+ .tourtitle .back{margin-bottom:1.6vh}
+ .tourtitle{bottom:23.8%}
+ .tourtitle p{max-width:66vw}
+ .hint{top:19.6%;font-size:11px}
+ .viewtools button{height:33px;width:33px}
+ .loadinglabel{font-size:12px;top:19%;bottom:auto}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .viewtools{flex-flow:column wrap-reverse;height:145px;width:76px}
+ .angles{font-size:12px;top:14%}
+ .tourtitle p{display:none}
+}
 @media (max-width:900px){
  #route{width:49%;left:52%}
  #auto span:last-child{display:none}
@@ -100,7 +196,7 @@ article .crop{margin-top:1em}
  footer{bottom:calc(3.4vh + env(safe-area-inset-bottom));font-size:13px}
  #route{bottom:7.9vh;left:50%;width:82%}
  #stops button{font-size:clamp(11px,3.1vw,16px);letter-spacing:.04em;gap:.8em}
- #stops button:after{inset:-20px -9vw -8px}
+ #stops button:after{inset:-20px 0 -8px}
  .ridge{bottom:23px;height:27px}
  #stops:before{top:.55em}
  .circle{width:2.65em;height:2.65em}

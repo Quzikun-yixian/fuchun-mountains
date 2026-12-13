@@ -1,4 +1,3 @@
-
 @font-face{font-family:Song;src:url('/song.woff2') format('woff2');font-weight:200 900;font-display:swap}
 :root{--red:#a33624;--ink:#262821;--ivory:#fff6e3;--margin:4.35vw;--bar:clamp(74px,11.9vh,122px);--roman:'Times New Roman',serif;--serif:Song,'Songti SC','SimSun',serif}
 *{box-sizing:border-box}
@@ -38,7 +37,8 @@ nav button[aria-current]::before{position:absolute;content:"";width:6px;height:6
 #land{color:var(--ivory);isolation:isolate;user-select:none}
 #world,#table{touch-action:none}
 #world{background:#efe2c7}
-.still{background:url('/dawn.webp') center/cover no-repeat;filter:saturate(.77)}
+.still{background:#eaddc2 url('/art/sheng0.webp') right center / auto 100% no-repeat;opacity:.78}
+.still .crop{height:100%;margin:auto}
 #world canvas{width:100%;height:100%;opacity:0;transition:opacity .45s}
 .veil{pointer-events:none;background:#ede4d0;opacity:0;transition:opacity .66s}
 .loading .veil{opacity:1;transition-duration:.38s}
@@ -50,8 +50,13 @@ body:not(.inside)[data-page=land] .tools{text-shadow:0 1px 5px #ffefd7}
 .maker i{display:inline-block;width:2.26em;height:1px;background:currentColor;opacity:.68;margin:0 .26em 0 .06em}
 .maker em{font:normal 1.04em var(--roman);letter-spacing:.12em}
 h1{width:100%;position:relative;mix-blend-mode:multiply}
-h1 img{display:block;width:100%;height:auto;opacity:.87}
-.opening{mix-blend-mode:multiply}
+
+.lettering{width:102%;margin-left:-1.5%;display:flex;filter:url(#inscription)}
+.lettering i{width:20%;aspect-ratio:1;background:url('/art/sheng1.webp') 76.06% 15.86% /1200% 600% no-repeat}
+.lettering i:nth-child(2){background-position-y:39.86%}
+.lettering i:nth-child(3){background-position-y:64%}
+.lettering i:nth-child(4){background-position-y:87.87%}
+.lettering i:nth-child(5){background-position-x:64.95%}
 .chop{display:block;position:absolute;writing-mode:vertical-rl;text-orientation:upright;left:103%;bottom:13%;font:600 clamp(12px,1.08vw,23px)/1.2 var(--serif);background:#b43523;color:#fff4db;letter-spacing:.12em;padding:.24em .02em .09em .12em;outline:1px solid #b43523;outline-offset:2px;border-radius:.1em;transform:rotate(3deg)}
 .english{text-transform:uppercase;font:500 clamp(10px,1.02vw,21px)/1.5 var(--roman);letter-spacing:.237em;margin:min(1.4vw,2.1vh) 0 0 .48vw}
 .enter{margin-top:clamp(30px,5.7vh,85px);font-size:clamp(17px,1.35vw,26px);font-weight:600;letter-spacing:.22em;width:11.6em;height:3.23em;gap:1.1em;position:relative;color:#fff4de;isolation:isolate;pointer-events:auto}
@@ -74,8 +79,8 @@ footer{position:absolute;bottom:5.1vh;left:var(--margin);right:var(--margin);jus
 .ridge{position:absolute;height:clamp(32px,3.6vw,65px);width:110%;left:-5%;bottom:2.04em;stroke:#ffeac5;fill:#f6dea9;pointer-events:none;mask-image:linear-gradient(to right,transparent,black 11%,black 90%,transparent)}
 #stops{display:flex;justify-content:space-between;position:relative;align-items:flex-end;font-size:.96em}
 #stops:before{content:"";position:absolute;top:.63em;left:-11%;width:122%;height:1px;background:linear-gradient(90deg,transparent,#fff0cfb0 11%,#fff0cfb0 90%,transparent)}
-#stops button{flex-direction:column;gap:.95em;width:0;overflow:visible;padding:0;position:relative;letter-spacing:.14em;line-height:1.25;color:#fffaeddb}
-#stops button:after{content:"";position:absolute;inset:-40% -3.7em -20%}
+#stops button{flex-direction:column;gap:.95em;width:19%;margin-inline:-9.5%;overflow:visible;padding:0;position:relative;letter-spacing:.14em;line-height:1.25;color:#fffaeddb}
+#stops button:after{content:"";position:absolute;inset:-40% 0 -20%}
 #stops i{height:1.3em;width:1.3em;display:grid;place-items:center;position:relative}
 #stops i:before{content:'';width:.42em;height:.42em;transform:rotate(45deg);background:#fff5dd;box-shadow:0 0 4px #32291f}
 #stops button[aria-pressed=true] i:before{background:#cc4026;width:.68em;height:.68em;outline:1px solid #ffedc5;outline-offset:3px;box-shadow:0 0 16px 4px #ffbc7888}

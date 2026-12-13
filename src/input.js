@@ -9,7 +9,7 @@ export function gestures(node,pan,zoom,start){
    zoom(k,x-r.x-r.width/2,y-r.y-r.height/2)
  }
  node.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return
+   if(e.button!==0&&!(node.id==='world'&&e.button===2))return
    node.setPointerCapture(e.pointerId)
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
    start()
@@ -19,8 +19,9 @@ export function gestures(node,pan,zoom,start){
    if(!a)return
    const old=dist()
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-   if(pointers.size===1)pan(e.clientX-a.x,e.clientY-a.y)
+   if(pointers.size===1)pan(e.clientX-a.x,e.clientY-a.y,e.shiftKey||e.buttons===2)
    else if(old>5){
+     if(node.id==='world')pan((e.clientX-a.x)*.5,(e.clientY-a.y)*.5,true)
      const [p,q]=pointers.values()
      magnify(dist()/old,(p.x+q.x)/2,(p.y+q.y)/2)
    }

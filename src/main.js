@@ -3,6 +3,7 @@ import {scenes,works,chapters,sources} from './content'
 import {icons,ridges} from './draw'
 import {crop,asset} from './art'
 import {gestures} from './input'
+import {views} from './views'
 import {reader} from './reader'
 import {environment} from './audio'
 
@@ -12,9 +13,9 @@ const two=x=>String(x).padStart(2,'0')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const root=document.body,dialog=$('#dialog')
 let page='land',tour=false,scene=0,chapter=0,previous='land',noUI=false
-let world,loading,markers=[],audio=false,auto=false,elapsed=0
-const view={x:.5,y:.5,zoom:1},goal={...view}
-let sx=0,sy=0,mx=0,my=0,time=0,wt=0,ht=0
+let comparing=false
+let world,markers=[],audio=false,auto=false,elapsed=0,turning=false,wire=false,time=0
+const view={x:0,y:0,z:0,yaw:0,pitch:18,range:130},goal={...view}
 all('[data-icon]').forEach(n=>n.innerHTML=icons(n.dataset.icon))
 ridges($('.ridge'))
 const announce=s=>$('#status').textContent=s
@@ -31,7 +32,7 @@ dialog.addEventListener('click',e=>{
 })
 const viewer=reader({$,all,icons,show,hide})
 function tab(target){
- if(target!=='land')play(false)
+ if(target!=='land'){stopMotion();compare(false)}
  if(target!=='scroll')viewer.stop()
  page=root.dataset.page=target
  root.classList.toggle('inside',tour&&page==='land')
@@ -59,7 +60,7 @@ all('[data-tab]').forEach(n=>n.onclick=()=>{
  }else if(n.dataset.tab==='land'&&page==='land')home()
  else tab(n.dataset.tab)
 })
-$('#about').onclick=()=>show('<small>富春画境　/　展览说明</small><h2 id="heading">关于此卷</h2><p>元代黄公望《富春山居图》，纸本水墨。手卷自右向左展读，现存画心分藏于杭州与台北。</p><p>「沉浸漫游」依原卷局部创作五幕数字景观，以 AI 辅助生成场景和题字，用深度网格、实时水纹与飞鸟演绎空间。景名、人物细节、天气和光影均为艺术想象。声音由浏览器实时合成。</p><p>「原卷鉴赏」采用维基共享资源标注为公有领域的馆藏影像，含卷前、卷后的题字与题跋。卷轴装裱为虚拟示意。「山水合璧」将画心等高并置，保留分界，不推测缺失部分的长度。</p><h3>史料及图像出处</h3>'+sources.map(([t,href])=>'<a href="'+href+'" target="_blank" rel="noopener">'+t+' ↗</a>').join('')+'<a href="'+asset('OFL.txt')+'" target="_blank">字体　Noto Serif SC · OFL ↗</a>')
+$('#about').onclick=()=>show('<small>富春画境　/　展览说明</small><h2 id="heading">关于此卷</h2><p>元代黄公望《富春山居图》，纸本水墨。手卷自右向左展读，现存画心分藏于杭州与台北。</p><p>「三维漫游」用 Blender 建模，五处取景共用一片山水。依据原作的峰形、岸线、树丛和舟屋安排空间。手卷把不同视点画在一起，山背、间距、高度与卷外部分是推演。山体、树木和船屋均可环视，点击「线框」可查看网格。按住 Shift 或鼠标右键拖动可平移视点。</p><p>首页的五个题字取自《剩山图》卷前题字，重新横排。纸纹取自《无用师卷》的空白处。景名为本展拟定，声音由浏览器合成。</p><p>「原卷鉴赏」采用维基共享资源标注为公有领域的馆藏影像，含卷前、卷后的题字与题跋。卷轴装裱为虚拟示意。「山水合璧」将画心等高并置，保留分界，不推测缺失部分的长度。</p><h3>史料及图像出处</h3>'+sources.map(([t,href])=>'<a href="'+href+'" target="_blank" rel="noopener">'+t+' ↗</a>').join('')+'<a href="'+asset('OFL.txt')+'" target="_blank">字体　Noto Serif SC · OFL ↗</a>')
 $('#sound').onclick=()=>{
   audio=!audio
   environment(scene,audio)
@@ -80,6 +81,7 @@ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEven
 })
 
 function play(value){
+ if(value){spin(false);reset()}
  auto=value
  $('#auto').setAttribute('aria-pressed',auto)
  $('#auto i').innerHTML=icons(auto?'pause':'play')
@@ -93,58 +95,52 @@ function clear(value){
 $('#clear').onclick=()=>clear(true)
 $('#restore').onclick=()=>clear(false)
 function note(n){
- play(false)
- const [,,,x,y,para]=scenes[scene].notes[n]
+ stopMotion()
+ const [,x,y,para]=scenes[scene].notes[n]
  const vol=scene?1:0
- const tabs=scenes[scene].notes.map(([,,name],i)=>'<button data-note="'+i+'" aria-pressed="'+(i===n)+'">'+name+'</button>').join('')
+ const tabs=scenes[scene].notes.map(([name],i)=>'<button data-note="'+i+'" aria-pressed="'+(i===n)+'">'+name+'</button>').join('')
  show('<small>'+scenes[scene].name+'　/　笔墨细读</small><div class="notetabs" id="heading">'+tabs+'</div>'+crop(vol,x,850,440,y)+'<small class="caption">《'+works[vol].name+'》局部</small><p>'+para+'</p><button class="link" id="readnote">在原卷中查看'+icons('long')+'</button>')
  all('[data-note]').forEach(b=>b.onclick=()=>note(+b.dataset.note))
  $('#readnote').onclick=()=>inspect(vol,x,1.68,y)
 }
 function buildPins(){
  $('#markers').innerHTML=''
- markers=tour?scenes[scene].notes.map(([x,y,title],i)=>{
+ markers=tour?scenes[scene].notes.map(([title],i)=>{
    const b=document.createElement('button')
    b.innerHTML='<i></i><span>'+title+'</span>'
    b.onclick=()=>note(i)
    $('#markers').append(b)
-   return {x,y,position:(a,c)=>{
+   return {position:(a,c)=>{
      b.hidden=a<.052||a>.945||(a>.862&&c>.34&&c<.65)||c<.17||c>.77||(a<.34&&c>.44&&innerWidth>760)||(innerWidth<=760&&c>.58&&a<.6)
      b.style.left=a*100+'%'
      b.style.top=c*100+'%'
    }}
  }):[]
 }
-async function backdrop(i){
- const still=$('.still'),canvas=$('#world canvas')
- const file=scenes[i].file
- const id=Symbol()
- loading=id
- if(still.dataset.scene!==file&&still.dataset.scene){
-   $('#world').classList.add('loading')
-   if(!reduce)await new Promise(r=>setTimeout(r,370))
- }
- if(id!==loading)return
- still.style.backgroundImage='url('+asset(file+'.webp')+')'
- still.dataset.scene=file
- canvas.style.opacity=0
- if(world){
-   try{
-     await world.load(i,file)
-     if(id!==loading)return
-     render()
-     canvas.style.opacity=1
-   }catch{world=null}
- }
- if(id===loading)$('#world').classList.remove('loading')
+function spin(value){
+ turning=value
+ $('#around').setAttribute('aria-pressed',value)
+ $('#around').title=value?'暂停环绕':'环绕山水'
+}
+function stopMotion(){
+ play(false)
+ spin(false)
 }
 function reset(){
- goal.zoom=tour?1.12:1
- goal.x=tour?(innerWidth/innerHeight<.85?[.645,.747,.34,.763,.61][scene]:scenes[scene].focus[0]):.5
- goal.y=tour?scenes[scene].focus[1]:.5
+ const v=views[scene]
+ const narrow=!comparing&&innerWidth/innerHeight<.91
+ const [x,y,z]=comparing?v.match.focus:tour?(narrow?v.narrow:v.at):(narrow?[14,-1,26]:[-3.2,0,17])
+ Object.assign(goal,{x,y,z,range:comparing?v.match.distance:tour?v.distance*(narrow?1.09:1):(narrow?158:137),pitch:comparing?v.match.pitch:tour?v.pitch:16,yaw:360*Math.round(view.yaw/360)})
+ $('#above').setAttribute('aria-pressed',false)
+}
+function refreshFallback(){
+ if(world)return
+ const still=$('.still')
+ still.innerHTML=tour?crop(scene?1:0,scenes[scene].point,scene?1610:1450):''
 }
 function setScene(n,enter=true){
  const last=scene
+ compare(false)
  tour=enter
  elapsed=0
  scene=(n+scenes.length)%scenes.length
@@ -159,27 +155,51 @@ function setScene(n,enter=true){
  all('#stops button').forEach((b,i)=>b.setAttribute('aria-pressed',i===scene))
  buildPins()
  reset()
- if(last!==scene){
-   Object.assign(view,goal,{zoom:1})
-   backdrop(scene)
-   if(audio)environment(scene,true)
- }
+ if(last!==scene&&audio)environment(scene,true)
+ refreshFallback()
  if(tour){
    announce(current.name)
    if(!reduce) $('.tourtitle').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:820})
  }
 }
-const manual=n=>{play(false);setScene(n)}
+const manual=n=>{stopMotion();setScene(n)}
 function home(){
  tab('land')
  clear(false)
- play(false)
+ stopMotion()
+ setWire(false)
  setScene(0,false)
 }
 all('[data-home]').forEach(b=>b.onclick=home)
 $('#enter').onclick=()=>{manual(0);$('.hint').classList.add('explain')}
 $('#notes').onclick=()=>note(0)
-$('#compare').onclick=()=>inspect(scene?1:0,scenes[scene].point)
+function compare(enable){
+ if(comparing===enable)return
+ comparing=enable
+ root.classList.toggle('comparing',enable)
+ if(enable){
+   stopMotion()
+   setWire(false)
+   reset()
+   const [center,span]=views[scene].match.scan
+   $('#pair').textContent=two(scene+1)+' / 05'
+   $('#land').style.setProperty('--aspect',span/900)
+   $('.original').innerHTML='<small>原作　·　'+works[scene?1:0].name+'</small>'+crop(scene?1:0,center,span)
+   $('#modelCaption').textContent='三维推演　·　'+scenes[scene].name
+   $('#unmatch').focus()
+ }else reset()
+}
+$('#compare').onclick=()=>{if(world)compare(true);else inspect(scene?1:0,scenes[scene].point)}
+function moveMatch(dir){
+ const origin=document.activeElement
+ manual(scene+dir)
+ compare(true)
+ if(origin.closest('.matches'))origin.focus()
+}
+$('#prevMatch').onclick=()=>moveMatch(-1)
+$('#nextMatch').onclick=()=>moveMatch(1)
+$('#unmatch').onclick=()=>{compare(false);$('#compare').focus()}
+$('#readall').onclick=()=>inspect(scene?1:0,scenes[scene].point)
 $('#prev').onclick=()=>manual(scene-1)
 $('#next').onclick=()=>manual(scene+1)
 $('#auto').onclick=()=>{if(!tour)setScene(0);play(!auto)}
@@ -189,65 +209,90 @@ scenes.forEach((s,i)=>{
  b.onclick=()=>manual(i)
  $('#stops').appendChild(b)
 })
+function setWire(on){
+ wire=on
+ $('#mesh').setAttribute('aria-pressed',wire)
+ root.classList.toggle('wire',wire)
+}
+$('#mesh').onclick=()=>setWire(!wire)
+$('#around').onclick=()=>{
+ play(false)
+ if(!turning){
+   goal.pitch=Math.max(goal.pitch,34)
+   if(scene===0)goal.x=18
+   goal.range=Math.max(92,goal.range)
+ }
+ spin(!turning)
+}
+$('#above').onclick=()=>{
+ stopMotion()
+ if(goal.pitch>65){reset();return}
+ goal.pitch=78
+ goal.range=Math.max(104,goal.range)
+ $('#above').setAttribute('aria-pressed',true)
+}
 const magnify=k=>{
  if(!tour)return
- play(false)
- goal.zoom=clamp(goal.zoom*k,1,2.4)
+ stopMotion()
+ goal.range=clamp(goal.range/k,32,218)
 }
-$('#closer').onclick=()=>magnify(1.22)
-$('#farther').onclick=()=>magnify(1/1.22)
-$('#reset').onclick=()=>{play(false);reset()}
-gestures($('#world'),(dx,dy)=>{
+$('#closer').onclick=()=>magnify(1.23)
+$('#farther').onclick=()=>magnify(1/1.23)
+$('#reset').onclick=()=>{stopMotion();reset();setWire(false)}
+gestures($('#world'),(dx,dy,shift)=>{
  if(!tour)return
- goal.x=clamp(goal.x-dx*wt/innerWidth,wt/2,1-wt/2)
- goal.y=clamp(goal.y-dy*ht/innerHeight,ht/2,1-ht/2)
-},magnify,()=>{if(tour)play(false)})
-window.addEventListener('pointermove',e=>{
- if(reduce||e.pointerType!=='mouse')return
- mx=e.clientX/innerWidth-.5
- my=e.clientY/innerHeight-.5
-})
+ const f=goal.range*.54/$('#world').clientHeight
+ if(shift){
+   const a=goal.yaw*Math.PI/180
+   goal.x=clamp(goal.x+f*(dy*Math.sin(a)-dx*Math.cos(a)),-445,45)
+   goal.y=clamp(goal.y+f*(dy*Math.cos(a)+dx*Math.sin(a)),-28,60)
+ }else{
+   goal.yaw-=dx*240/$('#world').clientWidth
+   goal.pitch=clamp(goal.pitch+dy*125/$('#world').clientHeight,6,87)
+   $('#above').setAttribute('aria-pressed',goal.pitch>65)
+ }
+},magnify,()=>{if(tour)stopMotion()})
+$('#world').oncontextmenu=e=>{if(tour)e.preventDefault()}
 function render(){
- const w=innerWidth,h=innerHeight
- const ar=w/h
- const mobile=!tour?clamp((1.08-ar)/.47,0,1):0
- const track=auto&&!reduce?(.5-.5*Math.cos(elapsed*Math.PI/16)):0
- const z=tour?.045+.079*track:0
- const scale=Math.max(1,ar/(1672/941))*1.024*view.zoom*(1-.155*mobile)*(1+track*.175)
- wt=ar/(1672/941)/scale
- ht=1/scale
- const pan=track*(ar<.85?.035:[.044,.06,-.067,.073,-.105][scene])
- const centerX=clamp(view.x+.045*mobile+pan,wt/2+.01,.99-wt/2)
- const centerY=clamp(view.y-.113*mobile+(!tour?Math.max(0,1-ht)*.166:track*.016),.508*ht-.27*mobile,1-.508*ht)
- if(world){
-   world.draw({time,w,h,width:wt,height:ht,centerX,centerY,z,dx:sx*(tour?.073:.048)+.009*Math.sin(time*.26),dy:-sy*.032+.004*Math.cos(time*.29),mobile,markers})
- }
- const still=$('.still')
- if(!world||$('#world canvas').style.opacity==='0'){
-   still.style.backgroundSize=(100/wt)+'% '+(100/ht)+'%'
-   still.style.backgroundPosition=((.5-centerX/wt)*w)+'px '+((.5-centerY/ht)*h)+'px'
-   for(const m of markers)m.position(.5+(m.x-centerX)/wt,.5+(m.y-centerY)/ht)
- }
+ const area=$('#world')
+ if(!world||!area.clientWidth||!area.clientHeight)return
+ const cover=!tour
+ const azimuth=view.yaw+(cover?1.9*Math.sin(time*.14):0)
+ const direction=Math.round((azimuth%360+360)%360)%360
+ const label=direction+'° · '+Math.round(view.pitch)+'°'
+ if($('#degrees').textContent!==label)$('#degrees').textContent=label
+ world.draw({time,w:area.clientWidth,h:area.clientHeight,target:[view.x,view.y,view.z],azimuth,pitch:view.pitch,
+   distance:view.range,markers,index:scene,clean:noUI,wire,cover})
 }
 let lastTime=0
 function animate(t){
  requestAnimationFrame(animate)
- const dt=Math.min(.2,(t-lastTime)/1000)
- if(dt<.0155||page!=='land'||document.hidden)return
+ const dt=Math.min(.24,(t-lastTime)/1000)
+ if(dt<(tour ? .015 : .039)||page!=='land'||document.hidden||dialog.open)return
  lastTime=t
- if(dialog.open)return
  if(!reduce)time+=dt
- if(auto){
+ if(turning)goal.yaw+=dt*9
+ if(auto&&(world||root.classList.contains('fallback'))){
    elapsed+=dt
-   $('#auto circle').style.strokeDashoffset=100-100*elapsed/16
+   const u=elapsed/16
+   $('#auto circle').style.strokeDashoffset=100-100*u
    if(elapsed>=16)setScene(scene+1)
+   else if(!reduce){
+     const v=views[scene]
+     goal.yaw=360*Math.round(view.yaw/360)+sinusoid(u)*29
+     goal.pitch=v.pitch+Math.sin(u*Math.PI)*15
+     goal.range=v.distance*(1-.18*Math.sin(u*Math.PI))
+   }
  }
- const k=reduce?1:1-Math.exp(-dt*4)
- sx+=(mx-sx)*k
- sy+=(my-sy)*k
- for(const key in goal)view[key]+=(goal[key]-view[key])*k
+ const k=reduce?1:1-Math.exp(-dt*(Math.abs(goal.x-view.x)>16?2.35:6.2))
+ for(const key in goal){
+   const delta=goal[key]-view[key]
+   view[key]=Math.abs(delta)<.001?goal[key]:view[key]+delta*k
+ }
  render()
 }
+function sinusoid(u){return Math.sin(u*Math.PI*2)*Math.sin(u*Math.PI)}
+window.addEventListener('resize',()=>{reset()})
 function story(n){
  chapter=(n+chapters.length)%chapters.length
  const [year,period,title,a,b,vol,x,label]=chapters[chapter]
@@ -265,7 +310,8 @@ function story(n){
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key==='Escape'){
-   if(noUI)clear(false)
+   if(comparing)$('#unmatch').click()
+   else if(noUI)clear(false)
    else if(page==='scroll') tab(previous)
    else home()
  }
@@ -274,9 +320,10 @@ document.addEventListener('keydown',e=>{
    e.preventDefault()
    if(page==='scroll')viewer.move(dir)
    else if(page==='history')story(chapter+dir)
+   else if(comparing)moveMatch(dir)
    else manual(scene+dir)
  }
- if(e.code==='Space'&&!e.target.closest('button')){
+ if(e.code==='Space'&&!comparing&&!e.target.closest('button')){
    e.preventDefault()
    if(page==='scroll')viewer.toggle()
    else if(page==='land')$('#auto').click()
@@ -284,9 +331,23 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(audio)environment(scene,!document.hidden)})
 setScene(0,false)
-render()
+Object.assign(view,goal)
+root.classList.add('preparing')
 requestAnimationFrame(animate)
-import('./world').then(async({createWorld})=>{
- world=await createWorld($('#world canvas'))
- if(world)await backdrop(scene)
-}).catch(()=>{world=null})
+async function start(){
+ try{
+   const {createWorld}=await import('./world')
+   world=await createWorld($('#world canvas'))
+   if(!world)throw Error('WebGL 2 unavailable')
+   render()
+   $('#world canvas').style.opacity=1
+   $('.still').hidden=true
+ }catch(error){
+   console.warn(error)
+   world=null
+   root.classList.add('fallback')
+   $('.loadinglabel').textContent='当前设备未能载入三维模型，正在展示原卷局部'
+   refreshFallback()
+ }finally{root.classList.remove('preparing')}
+}
+start()

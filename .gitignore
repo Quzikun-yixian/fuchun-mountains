@@ -5,3 +5,4 @@ offline/
 *.log
 .env*
 .DS_Store
+*.blend1

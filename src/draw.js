@@ -1,4 +1,7 @@
 const paths={
+ above:'<path d="m2 12 10-6 10 6-10 6zM2 16l10 6 10-6M12 1v8m-3-3 3 3 3-3"/>',
+ around:'<path d="M17 8c4 .9 6 3.2 5 5.5C20 18 4 18 2 13.5 1 11 4 9 7 8M5 5l3 3-2 4"/><circle cx="12" cy="11" r="2"/>',
+ wire:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m0-10V12L3 17m9-5 9 5"/>',
  about:'<circle cx="12" cy="12" r="9.1"/><path d="M12 11v5m0-9v.6"/>',
  full:'<path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/>',
  exit:'<path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/>',
