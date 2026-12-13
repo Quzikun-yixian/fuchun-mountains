@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#eee6d5"/>
+  <meta name="description" content="走进黄公望的《富春山居图》，沿富春江游历五处山水，读《剩山图》与《无用师卷》，回望从落笔、火厄到合璧的六百余年。"/>
+  <title>富春山居图 · 富春画境</title>
+  <link rel="icon" href="./seal.svg"/>
+  <link rel="preload" as="image" href="./dawn.webp"/>
+  <link rel="preload" as="font" type="font/woff2" href="./song.woff2" crossorigin/>
+  <link rel="stylesheet" href="./src/style.css"/>
+</head>
+<body data-page="land">
+<header>
+  <button class="brand" aria-label="富春画境，返回首页" data-home><img src="./seal.svg" alt="">富春画境</button>
+  <nav aria-label="展览">
+    <button data-tab="land" aria-current="page">沉浸漫游</button>
+    <button data-tab="scroll">原卷鉴赏</button>
+    <button data-tab="history">画卷往事</button>
+  </nav>
+  <div class="tools">
+    <button id="sound" aria-label="开启环境音" title="开启环境音" aria-pressed="false"><i class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><span>环境音</span></button>
+    <b></b>
+    <button id="full" data-icon="full" aria-label="全屏" title="全屏"></button>
+    <button id="about" data-icon="about" aria-label="关于展览与资料来源" title="关于展览与资料来源"></button>
+  </div>
+</header>
+<main>
+  <section id="land" aria-label="沉浸漫游">
+    <div id="world">
+      <div class="still"></div>
+      <canvas aria-hidden="true"></canvas>
+      <div class="veil"></div>
+    </div>
+    <div class="shade"></div>
+    <div class="opening">
+      <p class="maker">元<span>·</span>黄公望<i></i><em>1347 – 1350</em></p>
+      <h1><img src="./ink.webp" alt="富春山居图"><span class="chop" aria-hidden="true">大痴</span></h1>
+      <p class="english" lang="en">Dwelling in the Fuchun Mountains</p>
+      <button class="enter" id="enter">入画漫游<i data-icon="long"></i></button>
+    </div>
+    <div class="journey" hidden>
+      <div id="markers"></div>
+      <div class="tourtitle">
+        <button data-home class="back"><i data-icon="left"></i>返回序景</button>
+        <small id="part"></small>
+        <h2 id="scenetitle"></h2>
+        <p id="verse"></p>
+        <button class="link" id="notes">笔墨细读</button>
+        <button class="link" id="compare" >对照原卷<i data-icon="long"></i></button>
+      </div>
+      <div class="viewtools">
+        <button id="closer" data-icon="plus" aria-label="推近" title="推近"></button>
+        <button id="farther" data-icon="minus" aria-label="拉远" title="拉远"></button>
+        <button id="reset" data-icon="target" aria-label="视角复位" title="视角复位"></button>
+        <button id="clear" data-icon="eye" aria-label="隐藏界面" title="隐藏界面"></button>
+      </div>
+      <button id="restore" data-icon="eye" aria-label="恢复界面" title="恢复界面"></button>
+      <div class="hint">拖动游览　·　缩放视角　·　轻点光标读画</div>
+    </div>
+    <footer>
+      <button id="auto" aria-pressed="false"><span class="circle"><i data-icon="play"></i><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" pathLength="100"/></svg></span><span>自动巡游</span></button>
+      <div id="route" aria-label="画境导航">
+        <svg class="ridge" viewBox="0 0 800 54" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="stops"></div>
+      </div>
+      <div class="arrows"><button id="prev" class="circle" data-icon="left" aria-label="上一景"></button><span><b id="num">01</b><i>/</i>05</span><button id="next" class="circle" data-icon="right" aria-label="下一景"></button></div>
+    </footer>
+  </section>
+  <section id="scroll" hidden aria-label="原卷鉴赏">
+    <div class="volume">
+      <button data-vol="0">剩山图</button>
+      <span>·</span><button data-vol="1">无用师卷</button>
+      <span>·</span><button data-vol="2">山水合璧</button>
+    </div>
+    <p class="museum"></p>
+    <div id="table"><div id="paper"></div></div>
+    <div class="desk">
+      <div class="overview" aria-label="全卷定位" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <div class="row">
+        <button id="tourback" class="back"><i data-icon="left"></i>返回画境</button>
+        <div class="inspect">
+          <button id="roll"><i data-icon="play"></i><span>自动展卷</span></button>
+          <button id="minus" data-icon="minus" aria-label="缩小"></button><button id="scale" title="复位">100%</button><button id="plus" data-icon="plus" aria-label="放大"></button>
+          <button id="flat"><i data-icon="scroll"></i><span>平展</span></button>
+        </div>
+        <button id="read">卷中索引<i data-icon="list"></i></button>
+      </div>
+    </div>
+  </section>
+  <section id="history" hidden aria-label="画卷往事">
+    <div id="years"></div><div id="chapter"></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="heading"><button id="close" data-icon="close" aria-label="关闭"></button><article></article></dialog>
+<div role="status" id="status" class="sr"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
