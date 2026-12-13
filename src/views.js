@@ -1,8 +1,8 @@
 // Coordinates are in the Blender scene, ordered x, inland distance, height.
 // Each comparison places the model beside an undistorted crop of the corresponding scan.
 export const views=[
- {at:[6,0,15],narrow:[17,0,14],distance:131,pitch:19,pins:[[23,6,29],[-1,-8,6],[-31,86,11]],
-  match:{scan:[1128,1445],focus:[9,0,15],distance:101,pitch:17}},
+ {at:[8,0,18],narrow:[18,0,19],distance:120,pitch:18,pins:[[24.6,8.9,32],[.96,-11.8,9.5],[-21,91,10]],
+  match:{scan:[1128,1445],focus:[8,0,18],distance:120,pitch:18}},
  {at:[-106,5,8],narrow:[-99,5,8],distance:104,pitch:18,pins:[[-93,6,6],[-115,0,2]],
   match:{scan:[24883,1650],focus:[-106,6,12],distance:78,pitch:12}},
  {at:[-240,-1,11],narrow:[-242,-6,9],distance:119,pitch:17,pins:[[-236,-23,15],[-205,39,29]],

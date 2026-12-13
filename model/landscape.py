@@ -528,6 +528,9 @@ for x,y,r in [(-333,-12,1),(-212,-6,.75),(-241,17,.66)]:
         d=U(.012,.041)
         detail.patch([(tx,ty,.006),(tx+.62*length,ty-d,.006),(tx+length,ty,.006),(tx+.39*length,ty+d,.006)],'Pale')
 link('复笔 · 干皴与水痕',detail.mesh('宿墨'),strokes)
+# Rebuild just the first reach separately, keeping the other four stations reproducible.
+sheng_source=out/'sheng.py'
+exec(compile(sheng_source.read_text(encoding='utf-8-sig'),str(sheng_source),'exec'))
 # Animated shader in the viewer replaces this water surface, which stays editable in Blender.
 water=Ink()
 water.patch([(-820,-570,0),(420,-570,0),(420,570,0),(-820,570,0)],'Jade')
@@ -535,14 +538,19 @@ link('富春江',water.mesh('水面'),studio)
 sun=link('侧光',bpy.data.lights.new('日','SUN'),studio)
 sun.data.energy=2.1
 sun.rotation_euler=(.38,-.53,-.2)
-for i,(x,y,z) in enumerate([(0,0,14),(-106,6,8),(-226,0,13),(-337,4,6),(-413,4,14)]):
+for i,(x,y,z) in enumerate([(8,0,18),(-106,6,8),(-226,0,13),(-337,4,6),(-413,4,14)]):
     cam=link('展读视点 %d'%(i+1),bpy.data.cameras.new('视点'),studio,(x,y-119,z+42))
+    if not i:cam.location=eye
     cam.rotation_euler=(Vector((x,y,z))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=39
-    if not i:sc.camera=cam
+    if not i:
+        sc.camera=cam
+        cam.data.sensor_fit='VERTICAL'
+        cam.data.sensor_height=24
+        cam.data.lens=24/(2*math.tan(math.radians(14.5)))
     mark=sc.timeline_markers.new(cam.name,frame=i*50+1)
     mark.camera=cam
-sc.render.resolution_x=1920;sc.render.resolution_y=1080
+sc.render.resolution_x=2890;sc.render.resolution_y=1800
 sc.render.resolution_percentage=100
 sc.frame_set(1)
 for screen in bpy.data.screens:
@@ -555,6 +563,7 @@ for screen in bpy.data.screens:
             sp.region_3d.view_perspective='CAMERA'
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'Fuchun.blend'),compress=True)
+ground.data.materials[0]=materials["Sheng"]
 bpy.context.view_layer.update()
 for o in sc.objects:
     o.select_set(o.type=='MESH' and studio not in o.users_collection[:])

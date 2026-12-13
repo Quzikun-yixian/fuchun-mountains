@@ -45,7 +45,7 @@ export function prepareTerrain(root,material){
    for(let i=0;i<pos.count;i++){
      point.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld)
      chunks[i]=key(point.x/54,point.z/56)
-     if(id==='Stone'){
+     if(id==='Stone'||id==='Sheng'){
        const k=key(point.x,point.z)
        if(point.y>(heights.get(k)||0))heights.set(k,point.y)
      }

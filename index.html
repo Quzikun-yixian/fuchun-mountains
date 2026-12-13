@@ -73,6 +73,7 @@
         <small id="part"></small>
         <h2 id="scenetitle"></h2>
         <p id="verse"></p>
+        <button class="link" id="register">原画视角</button>
         <button class="link" id="notes">笔墨细读</button>
         <button class="link" id="compare" >对照原卷<i data-icon="long"></i></button>
       </div>
@@ -86,8 +87,26 @@
       </div>
       <button id="restore" data-icon="eye" aria-label="恢复界面" title="恢复界面"></button>
       <div class="hint">拖动环视　·　滚轮或双指缩放　·　点击光标读画</div>
-      <div class="angles"><button id="mesh" aria-pressed="false"><i data-icon="wire"></i>线框</button><span id="degrees"></span></div>
+      <div class="angles"><button id="walk"><i data-icon="steps"></i>自由漫游</button><button id="mesh" aria-pressed="false"><i data-icon="wire"></i>线框</button><span id="degrees"></span></div>
     </div>
+    <aside class="studio">
+      <button id="leave"><i data-icon="left"></i>返回</button>
+      <div class="studyLabel"><span>黄公望　·　元</span><h2>剩山图</h2></div>
+      <div class="studioTip">拖动环视　·　双指缩放<br>横屏可看大图</div>
+      <div class="studyKeys">
+        <button id="seeInk" aria-pressed="true">原墨开</button>
+        <button id="studyReset">正观复位</button>
+        <button id="goWalk"><i data-icon="steps"></i>自由漫游</button>
+      </div>
+      <div class="walkKeys">
+        <button data-place="0">松下</button><button data-place="1">山居</button><button data-place="2">岭上</button>
+      </div>
+      <div id="pad" aria-label="按住并拖动控制移动方向"><i></i></div>
+      <div class="lift">
+         <button id="rise" aria-label="上升" data-icon="plus"></button><button id="sink" aria-label="下降" data-icon="minus"></button>
+      </div>
+      <span class="guide">W A S D 移动　·　Q E 升降　·　拖动环视</span>
+    </aside>
     <footer>
       <button id="auto" aria-pressed="false"><span class="circle"><i data-icon="play"></i><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" pathLength="100"/></svg></span><span>自动巡游</span></button>
       <div id="route" aria-label="画境导航">

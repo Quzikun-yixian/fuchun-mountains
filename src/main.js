@@ -4,6 +4,7 @@ import {icons,ridges} from './draw'
 import {crop,asset} from './art'
 import {gestures} from './input'
 import {views} from './views'
+import {walking} from './walk'
 import {reader} from './reader'
 import {environment} from './audio'
 
@@ -13,7 +14,8 @@ const two=x=>String(x).padStart(2,'0')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const root=document.body,dialog=$('#dialog')
 let page='land',tour=false,scene=0,chapter=0,previous='land',noUI=false
-let comparing=false
+let comparing=false,studying=false,roam=false,transfer=true
+const walker=walking($)
 let world,markers=[],audio=false,auto=false,elapsed=0,turning=false,wire=false,time=0
 const view={x:0,y:0,z:0,yaw:0,pitch:18,range:130},goal={...view}
 all('[data-icon]').forEach(n=>n.innerHTML=icons(n.dataset.icon))
@@ -60,7 +62,7 @@ all('[data-tab]').forEach(n=>n.onclick=()=>{
  }else if(n.dataset.tab==='land'&&page==='land')home()
  else tab(n.dataset.tab)
 })
-$('#about').onclick=()=>show('<small>富春画境　/　展览说明</small><h2 id="heading">关于此卷</h2><p>元代黄公望《富春山居图》，纸本水墨。手卷自右向左展读，现存画心分藏于杭州与台北。</p><p>「三维漫游」用 Blender 建模，五处取景共用一片山水。依据原作的峰形、岸线、树丛和舟屋安排空间。手卷把不同视点画在一起，山背、间距、高度与卷外部分是推演。山体、树木和船屋均可环视，点击「线框」可查看网格。按住 Shift 或鼠标右键拖动可平移视点。</p><p>首页的五个题字取自《剩山图》卷前题字，重新横排。纸纹取自《无用师卷》的空白处。景名为本展拟定，声音由浏览器合成。</p><p>「原卷鉴赏」采用维基共享资源标注为公有领域的馆藏影像，含卷前、卷后的题字与题跋。卷轴装裱为虚拟示意。「山水合璧」将画心等高并置，保留分界，不推测缺失部分的长度。</p><h3>史料及图像出处</h3>'+sources.map(([t,href])=>'<a href="'+href+'" target="_blank" rel="noopener">'+t+' ↗</a>').join('')+'<a href="'+asset('OFL.txt')+'" target="_blank">字体　Noto Serif SC · OFL ↗</a>')
+$('#about').onclick=()=>show('<small>富春画境　/　展览说明</small><h2 id="heading">关于此卷</h2><p>元代黄公望《富春山居图》，纸本水墨。手卷自右向左展读，现存画心分藏于杭州与台北。</p><p>「三维漫游」用 Blender 建模，五处取景共用一片山水。依据原作的峰形、岸线、树丛和舟屋安排空间。手卷把不同视点画在一起，山背、间距、高度与卷外部分是推演。山体、树木和船屋均可环视，点击「线框」可查看网格。按住 Shift 或鼠标右键拖动可平移视点。</p><p>《剩山图》以原画画幅设定正观相机。「原画视角」将扫描件的墨色投射到从该机位可见的山石、房屋与树木表面。关掉「原墨」可单独看建模与程序绘制的皴线。水面、山背和新显露的部分另行绘制，印章只在原卷中保留。进入「自由漫游」后，近景用模型和实时笔墨呈现。用 W A S D 移动，Q 降低、E 升高。也可拖动左下方的圆盘移动视点。</p><p>首页的五个题字取自《剩山图》卷前题字，重新横排。纸纹取自《无用师卷》的空白处。景名为本展拟定，声音由浏览器合成。</p><p>「原卷鉴赏」采用维基共享资源标注为公有领域的馆藏影像，含卷前、卷后的题字与题跋。卷轴装裱为虚拟示意。「山水合璧」将画心等高并置，保留分界，不推测缺失部分的长度。</p><h3>史料及图像出处</h3>'+sources.map(([t,href])=>'<a href="'+href+'" target="_blank" rel="noopener">'+t+' ↗</a>').join('')+'<a href="'+asset('OFL.txt')+'" target="_blank">字体　Noto Serif SC · OFL ↗</a>')
 $('#sound').onclick=()=>{
   audio=!audio
   environment(scene,audio)
@@ -128,11 +130,47 @@ function stopMotion(){
 }
 function reset(){
  const v=views[scene]
- const narrow=!comparing&&innerWidth/innerHeight<.91
+ const narrow=!studying&&!comparing&&innerWidth/innerHeight<.91
  const [x,y,z]=comparing?v.match.focus:tour?(narrow?v.narrow:v.at):(narrow?[14,-1,26]:[-3.2,0,17])
  Object.assign(goal,{x,y,z,range:comparing?v.match.distance:tour?v.distance*(narrow?1.09:1):(narrow?158:137),pitch:comparing?v.match.pitch:tour?v.pitch:16,yaw:360*Math.round(view.yaw/360)})
  $('#above').setAttribute('aria-pressed',false)
 }
+let idle
+function wakeStudio(){
+ if(!studying)return
+ root.classList.add('activeTools')
+ clearTimeout(idle)
+ idle=setTimeout(()=>root.classList.remove('activeTools'),3000)
+}
+window.addEventListener('pointermove',wakeStudio,{passive:true})
+window.addEventListener('pointerdown',wakeStudio,{passive:true})
+function studio(mode){
+ if(!world)return
+ stopMotion()
+ setWire(false)
+ if(roam)walker.end()
+ studying=mode==='study'
+ roam=mode==='walk'
+ root.classList.toggle('studying',studying)
+ root.classList.toggle('walking',roam)
+ wakeStudio()
+ transfer=true
+ updateInkButton()
+ if(roam)walker.start()
+ else {reset();Object.assign(view,goal)}
+ if(mode){
+   if(document.activeElement.matches('button:focus-visible'))$('#leave').focus({preventScroll:true})
+ }else $('#register').focus({preventScroll:true})
+}
+function updateInkButton(){
+ $('#seeInk').setAttribute('aria-pressed',transfer)
+ $('#seeInk').textContent=transfer?'原墨开':'原墨关'
+}
+$('#seeInk').onclick=()=>{transfer=!transfer;updateInkButton()}
+$('#studyReset').onclick=reset
+$('#register').onclick=()=>studio('study')
+$('#goWalk').onclick=$('#walk').onclick=()=>studio('walk')
+$('#leave').onclick=()=>studio(null)
 function refreshFallback(){
  if(world)return
  const still=$('.still')
@@ -148,6 +186,7 @@ function setScene(n,enter=true){
  $('.opening').hidden=tour
  $('.journey').hidden=!tour
  $('#num').textContent=two(scene+1)
+ $('#register').hidden=$('#walk').hidden=scene!==0
  const current=scenes[scene]
  $('#part').textContent='第'+['一','二','三','四','五'][scene]+'景　 /　'+(scene?'无用师卷':'剩山图')
  $('#scenetitle').textContent=current.name
@@ -233,6 +272,7 @@ $('#above').onclick=()=>{
 }
 const magnify=k=>{
  if(!tour)return
+ if(roam){walker.move(k);return}
  stopMotion()
  goal.range=clamp(goal.range/k,32,218)
 }
@@ -241,6 +281,7 @@ $('#farther').onclick=()=>magnify(1/1.23)
 $('#reset').onclick=()=>{stopMotion();reset();setWire(false)}
 gestures($('#world'),(dx,dy,shift)=>{
  if(!tour)return
+ if(roam){walker.turn(dx,dy);return}
  const f=goal.range*.54/$('#world').clientHeight
  if(shift){
    const a=goal.yaw*Math.PI/180
@@ -257,12 +298,13 @@ function render(){
  const area=$('#world')
  if(!world||!area.clientWidth||!area.clientHeight)return
  const cover=!tour
- const azimuth=view.yaw+(cover?1.9*Math.sin(time*.14):0)
+ const active=roam?walker.camera:view
+ const azimuth=active.yaw+(cover?1.9*Math.sin(time*.14):0)
  const direction=Math.round((azimuth%360+360)%360)%360
- const label=direction+'° · '+Math.round(view.pitch)+'°'
+ const label=direction+'° · '+Math.round(active.pitch)+'°'
  if($('#degrees').textContent!==label)$('#degrees').textContent=label
- world.draw({time,w:area.clientWidth,h:area.clientHeight,target:[view.x,view.y,view.z],azimuth,pitch:view.pitch,
-   distance:view.range,markers,index:scene,clean:noUI,wire,cover})
+ world.draw({time,w:area.clientWidth,h:area.clientHeight,target:[active.x,active.y,active.z],azimuth,pitch:active.pitch,
+   distance:active.range,markers,index:scene,clean:noUI||studying||roam,wire,cover,study:comparing||studying,roam,transfer})
 }
 let lastTime=0
 function animate(t){
@@ -271,6 +313,7 @@ function animate(t){
  if(dt<(tour ? .015 : .039)||page!=='land'||document.hidden||dialog.open)return
  lastTime=t
  if(!reduce)time+=dt
+ if(roam){walker.step(dt,world.elevation);render();return}
  if(turning)goal.yaw+=dt*9
  if(auto&&(world||root.classList.contains('fallback'))){
    elapsed+=dt
@@ -309,6 +352,10 @@ function story(n){
 }
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(studying||roam){
+   if(e.key==='Escape')studio(null)
+   return
+ }
  if(e.key==='Escape'){
    if(comparing)$('#unmatch').click()
    else if(noUI)clear(false)
@@ -342,6 +389,13 @@ async function start(){
    render()
    $('#world canvas').style.opacity=1
    $('.still').hidden=true
+   if(['#sheng','#walk','#compare'].includes(location.hash)&&page==='land'&&!tour){
+     manual(0)
+     if(location.hash==='#compare')compare(true)
+     else studio(location.hash==='#sheng'?'study':'walk')
+     if(roam)walker.step(0,world.elevation)
+     render()
+   }
  }catch(error){
    console.warn(error)
    world=null
