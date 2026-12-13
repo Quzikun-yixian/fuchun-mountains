@@ -53,7 +53,9 @@ function inspect(vol,point,mag=1,y=450){
 $('#tourback').onclick=()=>tab(previous)
 all('[data-tab]').forEach(n=>n.onclick=()=>{
  if(n.dataset.tab==='scroll'){
-   if(page!=='scroll')tour?inspect(scene?1:0,scenes[scene].point):inspect(2,16168)
+   if(page==='scroll')return
+   if(tour)inspect(scene?1:0,scenes[scene].point)
+   else inspect(2,16168)
  }else if(n.dataset.tab==='land'&&page==='land')home()
  else tab(n.dataset.tab)
 })
@@ -92,9 +94,9 @@ $('#clear').onclick=()=>clear(true)
 $('#restore').onclick=()=>clear(false)
 function note(n){
  play(false)
- const [,,title,x,y,para]=scenes[scene].notes[n]
+ const [,,,x,y,para]=scenes[scene].notes[n]
  const vol=scene?1:0
- const tabs=scenes[scene].notes.map(([, ,name],i)=>'<button data-note="'+i+'" aria-pressed="'+(i===n)+'">'+name+'</button>').join('')
+ const tabs=scenes[scene].notes.map(([,,name],i)=>'<button data-note="'+i+'" aria-pressed="'+(i===n)+'">'+name+'</button>').join('')
  show('<small>'+scenes[scene].name+'　/　笔墨细读</small><div class="notetabs" id="heading">'+tabs+'</div>'+crop(vol,x,850,440,y)+'<small class="caption">《'+works[vol].name+'》局部</small><p>'+para+'</p><button class="link" id="readnote">在原卷中查看'+icons('long')+'</button>')
  all('[data-note]').forEach(b=>b.onclick=()=>note(+b.dataset.note))
  $('#readnote').onclick=()=>inspect(vol,x,1.68,y)

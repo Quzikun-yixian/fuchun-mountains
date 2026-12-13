@@ -3,7 +3,7 @@
 .volume{justify-content:center;gap:1.6em;margin-top:1.8vh;font-size:clamp(18px,1.55vw,29px)}
 .volume button{letter-spacing:.18em;font-weight:650}
 .volume button[aria-pressed=true],.volume button:hover,.contents button:hover,#years button:hover{color:var(--red)}
-.museum{text-align:center;font-size:clamp(13px,1vw,20px);opacity:.78;letter-spacing:.15em;margin:.8em 0}
+.museum{text-wrap:balance;text-align:center;font-size:clamp(13px,1vw,20px);opacity:.78;letter-spacing:.15em;margin:.8em 0}
 #table{position:absolute;inset:calc(var(--bar) + 12vh) 2.9vw 18.3vh;overflow:hidden;user-select:none}
 #table canvas{height:100%;width:100%;display:block;filter:drop-shadow(0 14px 14px #37230747)}
 #paper{transform-origin:0 0;box-shadow:0 7px 28px #251b1230}

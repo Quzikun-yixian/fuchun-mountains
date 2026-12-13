@@ -2,7 +2,7 @@
 export const works = [
   {name:'剩山图', key:'sheng', width:7260, start:1128, caption:'浙江省博物馆藏　·　画心 31.8 × 51.4 厘米'},
   {name:'无用师卷',key:'wuyong',width:26134,start:24950, caption:'台北故宫博物院藏　·　画心 33 × 636.9 厘米'},
-  {name:'山水合璧',width:17625,start:16890, caption:'两段画心数字并置　·　右为剩山图，左为无用师卷　·　缺失处留缝'}
+  {name:'山水合璧',width:17625,start:16890, caption:'右《剩山图》　左《无用师卷》　·　缺失处留缝'}
 ]
 export const scenes = [
  {file:'dawn',name:'剩山初晓', focus:[.62,.48], point:1128, line:'近山从卷首升起，江水在山后露出一角。', notes:[
